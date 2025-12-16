@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitTrack | Fitness. Focus. Freedom.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/scrollreveal"></script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      color: white;
+      background: 
+        linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+        url('https://images.unsplash.com/photo-1594737625785-cbc1c6a29efc?auto=format&fit=crop&w=1800&q=80');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    nav a {
+      position: relative;
+      padding-bottom: 4px;
+    }
+    nav a::after {
+      content: "";
+      position: absolute;
+      width: 0;
+      height: 2px;
+      left: 0;
+      bottom: 0;
+      background-color: #86efac;
+      transition: width 0.3s ease;
+    }
+    nav a:hover::after {
+      width: 100%;
+    }
+
+    /* ✅ Transparent glassy card style */
+    .glass {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+    }
+    .glass:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(34, 197, 94, 0.3);
+    }
+
+    .btn {
+      transition: all 0.3s ease;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.4);
+    }
+
+    .hero-img {
+      animation: float 6s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 25px rgba(132, 204, 22, 0.4));
+    }
+    @keyframes float {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-20px); }
+    }
+
+    .feature-img {
+      border-radius: 12px;
+      transition: transform 0.4s ease, box-shadow 0.3s ease;
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      opacity: 0.85;
+    }
+    .feature-img:hover {
+      transform: scale(1.05);
+      opacity: 1;
+      box-shadow: 0 10px 30px rgba(132, 204, 22, 0.5);
+    }
+
+    .stat h3 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #bbf7d0;
+    }
+
+    .testimonial {
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 16px;
+      padding: 1.5rem;
+      text-align: center;
+      transition: transform 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .testimonial:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 6px 20px rgba(132, 204, 22, 0.25);
+    }
+
+    #toTop {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: linear-gradient(to right, #22c55e, #84cc16);
+      color: white;
+      padding: 0.6rem 0.8rem;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 15px rgba(132, 204, 22, 0.3);
+      z-index: 50;
+    }
+    #toTop:hover { transform: translateY(-4px); }
+
+    section {
+      position: relative;
+      z-index: 1;
+    }
+    section::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: -1;
+    }
+  </style>
+</head>
+
+<body
+  class="bg-cover bg-center bg-no-repeat min-h-screen text-white"
+  style="
+    background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.85)),
+                      url('https://images.unsplash.com/photo-1579758629934-094b5542a4d2?auto=format&fit=crop&w=1600&q=80');
+  "
+>
+  <!-- 🌿 Navbar -->
+  <header class="flex justify-between items-center px-10 py-6 backdrop-blur-md bg-black/40 sticky top-0 z-50">
+    <h1 class="text-3xl font-extrabold bg-gradient-to-r from-[#22c55e] to-[#a3e635] bg-clip-text text-transparent">
+      FitTrack
+    </h1>
+    <nav class="hidden md:flex space-x-8 text-gray-100 font-medium">
+      <a href="#features" class="hover:text-[#bbf7d0] transition">Features</a>
+      <a href="#community" class="hover:text-[#bbf7d0] transition">Community</a>
+      <a href="#contact" class="hover:text-[#bbf7d0] transition">Contact</a>
+    </nav>
+    <div class="flex gap-4">
+      <a href="login.html" class="px-5 py-2 border border-white/30 text-white rounded-lg hover:bg-white/10 transition">
+        Login
+      </a>
+      <a
+        href="signup.html"
+        class="px-5 py-2 bg-gradient-to-r from-[#16a34a] to-[#84cc16] text-white rounded-lg btn font-semibold"
+      >
+        Sign Up
+      </a>
+    </div>
+  </header>
+
+  <!-- 🌱 Hero Section -->
+  <section
+    class="flex flex-col-reverse md:flex-row items-center justify-between px-10 md:px-20 py-24 text-center md:text-left relative"
+  >
+    <div class="md:w-1/2 space-y-6">
+      <h2 class="text-5xl md:text-6xl font-extrabold leading-tight text-white drop-shadow-lg">
+        Peer Pressure, <br /><span class="text-[#bbf7d0]">But make it Fitness.</span>
+      </h2>
+      <p class="text-green-100 text-lg">
+        Track your progress, stay consistent, and reach your health goals with real-time insights powered by FitTrack.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 mt-6 justify-center md:justify-start">
+        <a
+          href="signup.html"
+          class="bg-gradient-to-r from-[#22c55e] to-[#84cc16] text-white px-6 py-3 rounded-full font-semibold btn"
+        >
+          Start Free
+        </a>
+        <a href="#features" class="border border-white px-6 py-3 rounded-full hover:bg-white/10 btn">Learn More</a>
+      </div>
+    </div>
+
+    <!-- ✨ Hero Image with Green Glow -->
+    <div class="md:w-1/2 flex justify-center mt-10 md:mt-0 relative">
+      <div
+        class="absolute w-72 h-72 bg-green-500/30 rounded-full blur-3xl top-1/2 -translate-y-1/2 -z-10"
+      ></div>
+      <img
+        src="https://images.unsplash.com/photo-1558611848-73f7eb4001a1?auto=format&fit=crop&w=900&q=80"
+        alt="FitTrack Gym"
+        class="w-4/5 md:w-3/4 rounded-3xl shadow-lg border border-green-700/30 hover:scale-105 transition-transform duration-300"
+      />
+    </div>
+  </section>
+
+  <!-- ⚙️ Features -->
+  <section id="features" class="px-10 md:px-20 py-20 grid md:grid-cols-3 gap-10 text-center bg-black/40 backdrop-blur-md">
+    <div class="p-8 rounded-2xl border border-white/10 hover:bg-white/10 transition">
+      <img
+        src="realtimeanalytic.png"
+        class="w-full h-48 object-cover rounded-lg mb-4"
+      />
+      <h3 class="text-2xl font-semibold text-[#86efac] mb-3">📊 Real-Time Analytics</h3>
+      <p class="text-green-100">
+        Monitor workouts, nutrition, and recovery with precise data insights.
+      </p>
+    </div>
+    <div class="p-8 rounded-2xl border border-white/10 hover:bg-white/10 transition">
+      <img
+        src="p.png" width="50px" height="50px"
+        class="w-full h-48 object-cover rounded-lg mb-4"
+      />
+      <h3 class="text-2xl font-semibold text-[#bbf7d0] mb-3">🏋️ Personalized Workouts</h3>
+      <p class="text-green-100">
+        Smart AI-driven routines designed to match your goals and lifestyle.
+      </p>
+    </div>
+    <div class="p-8 rounded-2xl border border-white/10 hover:bg-white/10 transition">
+      <img
+        src="a.png"
+        class="w-full h-48 object-cover rounded-lg mb-4"
+      />
+      <h3 class="text-2xl font-semibold text-[#86efac] mb-3">💬 Active Community</h3>
+      <p class="text-green-100">
+        Join like-minded fitness lovers, share progress, and stay motivated.
+      </p>
+    </div>
+  </section>
+  <section id="progress" class="px-10 md:px-20 py-20 text-center bg-gray-800/50 backdrop-blur-md">
+  <h2 class="text-4xl font-bold text-[#bbf7d0] mb-8">Track Your Progress</h2>
+  <div class="grid md:grid-cols-3 gap-10">
+    <div class="bg-green-900 p-8 rounded-xl shadow-lg">
+      <h3 class="text-2xl font-semibold text-[#bbf7d0] mb-4">Calories Burned</h3>
+      <div class="bg-gray-700 rounded-lg p-4 text-white">
+        <progress class="w-full" value="70" max="100"></progress>
+        <span class="block text-center mt-4">700/1000 kcal</span>
+      </div>
+    </div>
+    <div class="bg-green-900 p-8 rounded-xl shadow-lg">
+      <h3 class="text-2xl font-semibold text-[#bbf7d0] mb-4">Workouts Completed</h3>
+      <div class="bg-gray-700 rounded-lg p-4 text-white">
+        <progress class="w-full" value="50" max="100"></progress>
+        <span class="block text-center mt-4">50/100 workouts</span>
+      </div>
+    </div>
+    <div class="bg-green-900 p-8 rounded-xl shadow-lg">
+      <h3 class="text-2xl font-semibold text-[#bbf7d0] mb-4">Goals Achieved</h3>
+      <div class="bg-gray-700 rounded-lg p-4 text-white">
+        <progress class="w-full" value="40" max="100"></progress>
+        <span class="block text-center mt-4">4/10 goals</span>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="testimonials" class="px-10 md:px-20 py-20 text-center bg-gray-900/50 backdrop-blur-md">
+  <h2 class="text-4xl font-bold text-[#bbf7d0] mb-8">What Our Users Say</h2>
+  <div class="flex justify-center gap-10">
+    <div class="bg-green-800 p-8 rounded-xl shadow-lg w-80">
+      <p class="text-white italic">"FitTrack changed the way I approach fitness. I can now track my progress in real-time and it motivates me to push harder every day!"</p>
+      <h4 class="text-[#bbf7d0] mt-4">– Rimjhim Madaan</h4>
+    </div>
+    <div class="bg-green-800 p-8 rounded-xl shadow-lg w-80">
+      <p class="text-white italic">"The personalized workouts are a game changer! They adapt to my fitness level, and I feel stronger with every session!"</p>
+      <h4 class="text-[#bbf7d0] mt-4">– Rajshree Bhuyan</h4>
+    </div>
+  </div>
+</section>
+<section id="pricing" class="px-10 md:px-20 py-20 text-center bg-gray-800/50 backdrop-blur-md">
+  <h2 class="text-4xl font-bold text-[#bbf7d0] mb-8">Choose Your Plan</h2>
+  <div class="grid md:grid-cols-3 gap-10">
+    <div class="bg-green-900 p-8 rounded-xl shadow-lg">
+      <h3 class="text-2xl font-semibold text-[#bbf7d0] mb-4">Free</h3>
+      <p class="text-white">Basic access to FitTrack features. Track workouts and see your progress!</p>
+      <a href="signup.html" class="bg-[#22c55e] text-white px-6 py-2 rounded-full mt-6 inline-block">Get Started</a>
+    </div>
+    <div class="bg-green-900 p-8 rounded-xl shadow-lg">
+      <h3 class="text-2xl font-semibold text-[#bbf7d0] mb-4">Pro</h3>
+      <p class="text-white">Includes AI-driven workouts, progress reports, and more! Perfect for those serious about fitness.</p>
+      <a href="signup.html" class="bg-[#22c55e] text-white px-6 py-2 rounded-full mt-6 inline-block">Upgrade</a>
+    </div>
+    <div class="bg-green-900 p-8 rounded-xl shadow-lg">
+      <h3 class="text-2xl font-semibold text-[#bbf7d0] mb-4">Premium</h3>
+      <p class="text-white">All Pro features plus expert fitness coaching, meal plans, and priority support.</p>
+      <a href="signup.html" class="bg-[#22c55e] text-white px-6 py-2 rounded-full mt-6 inline-block">Join Now</a>
+    </div>
+  </div>
+</section>
+
+
+  <!-- ⚡ Footer -->
+  <footer class="text-center text-green-100 py-10 border-t border-white/10 bg-black/40 backdrop-blur-md">
+    <p class="mb-2">© 2025 FitTrack. All rights reserved.</p>
+    <div class="space-x-6">
+      <a href="#" class="hover:text-white">Privacy Policy</a>
+      <a href="#" class="hover:text-white">Terms</a>
+      <a href="login.html" class="hover:text-white">Login</a>
+    </div>
+  </footer>
+
+  <script>
+    ScrollReveal().reveal('.btn, h2, p, img', {
+      delay: 200,
+      distance: '40px',
+      origin: 'bottom',
+      duration: 800,
+      easing: 'ease-in-out',
+      reset: false,
+    });
+  </script>
+</body>
+
+</html>

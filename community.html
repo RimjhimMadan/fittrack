@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FitTrack | Community</title>
+
+  <!-- Tailwind for quick styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/scrollreveal"></script>
+
+  <style>
+    :root {
+      --accent: #22c55e;
+      --accent-2: #bbf7d0;
+      --glass: rgba(6,6,6,0.55);
+    }
+    body {
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color: #e6fff2;
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.75), rgba(0,0,0,0.85)),
+        url('https://images.unsplash.com/photo-1594737625785-cbc1c6a29efc?auto=format&fit=crop&w=1800&q=60') center/cover no-repeat;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(10px);
+      min-height: 100vh;
+      padding: 22px;
+      position: fixed;
+      left: 0;
+      top: 0;
+      border-right: 1px solid rgba(255,255,255,0.04);
+    }
+    .main { margin-left: 280px; padding: 28px; padding-bottom: 80px; }
+
+    .glass {
+      background: var(--glass);
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,0.04);
+      box-shadow: 0 10px 30px rgba(34,197,94,0.04);
+    }
+
+    /* image avatar styles (kept for image fallbacks) */
+    .avatar { width:56px; height:56px; border-radius:999px; object-fit:cover; border:3px solid rgba(34,197,94,0.18); }
+    .p-avatar { width:42px; height:42px; border-radius:999px; object-fit:cover; border:2px solid rgba(34,197,94,0.12); }
+
+    /* letter-avatar styles */
+    .letter-avatar {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:56px;
+      height:56px;
+      border-radius:999px;
+      background: linear-gradient(180deg,#22c55e,#84cc16);
+      color: white;
+      font-weight:700;
+      font-size:20px;
+      border:3px solid rgba(34,197,94,0.18);
+      text-transform:uppercase;
+    }
+    .letter-avatar-small {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:42px;
+      height:42px;
+      border-radius:999px;
+      background: linear-gradient(180deg,#22c55e,#84cc16);
+      color: white;
+      font-weight:600;
+      font-size:16px;
+      border:2px solid rgba(34,197,94,0.12);
+      text-transform:uppercase;
+    }
+
+    .post-image { width:100%; border-radius:10px; margin-top:10px; object-fit:cover; max-height:420px; }
+    .modal-backdrop { position: fixed; inset:0; background: rgba(0,0,0,0.6); display:none; align-items:center; justify-content:center; z-index:60; padding:20px; }
+    .modal { width:100%; max-width:980px; border-radius:12px; overflow:hidden; }
+
+    .participant { display:flex; gap:12px; align-items:center; padding:10px; border-radius:10px; transition:all .16s; }
+    .participant:hover { transform:translateY(-6px); box-shadow:0 12px 30px rgba(34,197,94,0.06); }
+
+    .activity-item { display:flex; gap:10px; align-items:flex-start; }
+
+    .tag { cursor:pointer; }
+
+    @media (max-width: 1000px) {
+      .sidebar { display:none; }
+      .main { margin-left: 0; padding:18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <h1 class="text-2xl font-extrabold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-[#22c55e] to-[#a3e635]">FitTrack</h1>
+    <nav class="space-y-2 text-sm">
+      <a href="dashboard.html" class="block text-[#bbf7d0] px-3 py-2 rounded hover:bg-white/5">🏠 Dashboard</a>
+      <a href="community.html" class="block bg-white/5 px-3 py-2 rounded text-white">💬 Community</a>
+      <a href="profile.html" class="block text-[#bbf7d0] px-3 py-2 rounded hover:bg-white/5">👤 Profile</a>
+      <a href="login.html" id="logout" class="block text-[#bbf7d0] px-3 py-2 rounded hover:bg-white/5">🚪 Logout</a>
+    </nav>
+
+    <div class="mt-6 space-y-2 text-sm text-green-100">
+      <button id="simulateBtn" class="w-full px-3 py-2 rounded bg-white/6">Simulate activity</button>
+      <button id="addPartBtnSidebar" class="w-full px-3 py-2 rounded bg-white/6">+ Add participant</button>
+      <button id="resetPartBtnSidebar" class="w-full px-3 py-2 rounded border border-white/8">Reset participants</button>
+    </div>
+
+    <div class="mt-6 text-xs text-green-200">
+      Tip: click a participant to view profile and posts.
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h2 class="text-3xl font-bold text-[#bbf7d0]">Community</h2>
+        <p class="text-sm text-green-100">See how people use FitTrack — progress posts, photos, participants and achievements.</p>
+      </div>
+
+      <div class="flex gap-3 items-center">
+        <button id="newPostBtn" class="px-4 py-2 rounded-full font-semibold" style="background:linear-gradient(90deg,var(--accent), #84cc16); color:white">+ New Post</button>
+        <div id="userBox" class="flex items-center gap-3">
+          <!-- navAvatar is a container now to allow image OR letter fallback -->
+          <div id="navAvatar" style="width:56px;height:56px;display:inline-block;cursor:pointer;" aria-hidden="true"></div>
+          <div class="text-right text-xs">
+            <div id="navName" class="font-semibold">Athlete</div>
+            <div class="text-green-200" id="navRole">Member</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top area -->
+    <section class="grid md:grid-cols-3 gap-6 mb-6">
+      <!-- Participants -->
+      <div class="glass p-4">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-sm text-green-200 mb-0 font-semibold">Participants</h3>
+          <div class="text-xs text-green-200">Active members</div>
+        </div>
+
+        <div id="participantsList" class="space-y-3 mb-3"></div>
+
+        <div class="flex gap-2">
+          <button id="addParticipant" class="flex-1 px-3 py-2 rounded bg-white/6">+ Add Demo</button>
+          <button id="resetParticipants" class="px-3 py-2 rounded border border-white/8">Reset</button>
+        </div>
+      </div>
+
+      <!-- Featured photos -->
+      <div class="glass p-4">
+        <h3 class="text-sm text-green-200 mb-3 font-semibold">Featured Photos</h3>
+        <div id="featuredPhotos" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- Achievements -->
+      <div class="glass p-4">
+        <h3 class="text-sm text-green-200 mb-3 font-semibold">Achievements Wall</h3>
+        <div id="achievements" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- Feed -->
+    <section>
+      <div class="glass p-4 mb-4 flex items-center gap-3">
+        <input id="searchInput" class="flex-1 bg-transparent border border-white/6 rounded-md px-3 py-2 text-sm" placeholder="Search posts, users, tags..." />
+        <select id="filterSelect" class="bg-transparent border border-white/6 text-sm rounded-md px-2 py-2">
+          <option value="newest">Newest</option>
+          <option value="popular">Most Liked</option>
+        </select>
+      </div>
+
+      <div id="feed" class="space-y-4"></div>
+
+      <div class="text-center mt-4">
+        <button id="loadMoreBtn" class="px-4 py-2 rounded-full border border-white/10 text-sm">Load more</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Post modal -->
+  <div id="postModal" class="modal-backdrop">
+    <div class="modal glass p-5">
+      <div class="flex justify-between items-start">
+        <h3 class="text-xl font-semibold text-[#bbf7d0] mb-3">New Post</h3>
+        <button id="closePost" class="text-sm text-green-200">Close</button>
+      </div>
+
+      <form id="postForm" class="space-y-3">
+        <input id="postTitle" class="w-full bg-transparent border border-white/6 rounded px-3 py-2" placeholder="Title" required>
+        <textarea id="postBody" class="w-full bg-transparent border border-white/6 rounded px-3 py-2" rows="4" placeholder="Share your workout, tip or achievement..." required></textarea>
+
+        <input id="postImageUrl" class="w-full bg-transparent border border-white/6 rounded px-3 py-2 text-sm" placeholder="Image URL (optional)" />
+        <div class="text-xs text-green-200">— OR —</div>
+        <input id="postImageFile" type="file" accept="image/*" class="w-full" />
+
+        <input id="postTags" class="w-full bg-transparent border border-white/6 rounded px-3 py-2 text-sm" placeholder="tags (comma separated)"/>
+        <div class="flex justify-between items-center">
+          <div class="text-sm text-green-100" id="postPreviewLabel"></div>
+          <button type="submit" class="px-4 py-2 rounded bg-gradient-to-r from-[#22c55e] to-[#84cc16] text-white">Post</button>
+        </div>
+
+        <div id="previewWrapper" class="mt-2 hidden">
+          <div class="text-xs text-green-200 mb-1">Preview</div>
+          <img id="previewImage" src="" alt="preview" class="w-full rounded"/>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Post modal -->
+  <div id="editPostModal" class="modal-backdrop">
+    <div class="modal glass p-5">
+      <div class="flex justify-between items-start">
+        <h3 class="text-xl font-semibold text-[#bbf7d0] mb-3">Edit Post</h3>
+        <button id="closeEditPost" class="text-sm text-green-200">Close</button>
+      </div>
+
+      <form id="editPostForm" class="space-y-3">
+        <input id="editPostTitle" class="w-full bg-transparent border border-white/6 rounded px-3 py-2" placeholder="Title" required>
+        <textarea id="editPostBody" class="w-full bg-transparent border border-white/6 rounded px-3 py-2" rows="4" placeholder="Body" required></textarea>
+        <input id="editPostTags" class="w-full bg-transparent border border-white/6 rounded px-3 py-2 text-sm" placeholder="tags (comma separated)"/>
+        <div class="flex justify-between items-center">
+          <div class="text-sm text-green-100" id="editPostPreviewLabel"></div>
+          <button type="submit" class="px-4 py-2 rounded bg-gradient-to-r from-[#22c55e] to-[#84cc16] text-white">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Participant Profile Modal (Expanded) -->
+  <div id="profileModal" class="modal-backdrop">
+    <div class="modal glass p-5">
+      <div class="flex justify-between items-start">
+        <div class="flex gap-4 items-center">
+          <!-- container for avatar (we'll inject image or letter here) -->
+          <div id="profileModalAvatar" style="width:56px;height:56px;display:inline-block;"></div>
+          <div>
+            <div id="profileModalName" class="font-bold text-lg">User</div>
+            <div id="profileModalBio" class="text-green-200 text-sm">Member</div>
+            <div class="mt-2 text-xs text-green-100">Points: <span id="profileModalPoints">0</span> • Followers: <span id="profileModalFollowers">0</span></div>
+          </div>
+        </div>
+
+        <div class="text-right">
+          <button id="followBtn" class="px-3 py-1 rounded bg-white/6 text-sm">Follow</button>
+          <div class="mt-2">
+            <button id="closeProfile" class="text-sm text-green-200">Close</button>
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-3 border-white/6" />
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <!-- Posts column -->
+        <div>
+          <h4 class="font-semibold text-[#bbf7d0] mb-2">Posts</h4>
+          <div id="profilePosts" class="space-y-3 max-h-72 overflow-y-auto"></div>
+        </div>
+
+        <!-- Activity column -->
+        <div>
+          <h4 class="font-semibold text-[#bbf7d0] mb-2">Activity Timeline</h4>
+          <div id="profileActivity" class="space-y-3 max-h-72 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /************************************************************************
+     * community.html - updated
+     * - Ensures Neha's post image is present
+     * - Added features: edit/delete (own posts), share, report, tag filtering, follower count
+     * - Letter avatar fallback everywhere
+     **************************************************************************/
+
+    const CURRENT_USER = localStorage.getItem('username') || 'You';
+    document.getElementById('navName').textContent = CURRENT_USER;
+
+    // localStorage keys (unique)
+    const LS = {
+      users: 'ft_users_v4',
+      posts: 'ft_posts_v4',
+      stats: 'ft_stats_v4',
+      seeded: 'ft_seeded_v4',
+      followsPrefix: 'ft_follows_' // final key will be ft_follows_{CURRENT_USER}
+    };
+
+    // Seed data (more participants)
+    const DEFAULT_USERS = [
+      { id:'u1', name:'Aarav', avatar:'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=60', bio:'Morning runner', points:520 },
+      { id:'u2', name:'Neha', avatar:'https://images.unsplash.com/photo-1545996124-58caa37f0b39?auto=format&fit=crop&w=400&q=60', bio:'Yoga lover', points:480 },
+      { id:'u3', name:'Liam', avatar:'https://images.unsplash.com/photo-1531123414780-f47a0b12f5c8?auto=format&fit=crop&w=400&q=60', bio:'Strength trainer', points:430 },
+      { id:'u4', name:'Zara', avatar:'https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?auto=format&fit=crop&w=400&q=60', bio:'Nutrition coach', points:390 },
+      { id:'u5', name:'Rina', avatar:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=60', bio:'HIIT fan', points:360 },
+      { id:'u6', name:'Omar', avatar:'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=400&q=60', bio:'Cyclist', points:340 },
+      { id:'u7', name:'Maya', avatar:'', bio:'Pilates', points:320 }, // intentionally empty avatar to demo fallback
+      { id:'u8', name:'Noah', avatar:'https://images.unsplash.com/photo-1531123414780-f47a0b12f5c8?auto=format&fit=crop&w=400&q=60', bio:'Coach', points:300 },
+      { id:'me', name: CURRENT_USER, avatar: localStorage.getItem('userAvatar') || 'https://cdn-icons-png.flaticon.com/512/1077/1077012.png', bio: 'FitTrack user', points:300 }
+    ];
+
+    // ensure Neha's post has a valid image (fixed)
+    const DEFAULT_POSTS = [
+      { id:'p1', userId:'u1', title:'5km morning run', body:'5k in 27min — fresh air!', tags:['run'], likes:12, comments:3, image:'https://images.unsplash.com/photo-1508609349937-5ec4ae374ebf?auto=format&fit=crop&w=1200&q=60', createdAt: Date.now()-1000*60*60*24 },
+      { id:'p2', userId:'u2', title:'New mobility flow', body:'20-min mobility for hips.', tags:['mobility'], likes:20, comments:6, image:'https://images.unsplash.com/photo-1554344715-4fb0b1f4d0b8?auto=format&fit=crop&w=1200&q=60', createdAt: Date.now()-1000*60*60*24*2 },
+      { id:'p3', userId:'u3', title:'Deadlift PR', body:'Hit 120kg today 💪', tags:['strength'], likes:30, comments:10, image:'https://images.unsplash.com/photo-1558611848-73f7eb4001a1?auto=format&fit=crop&w=1200&q=60', createdAt: Date.now()-1000*60*60*24*3 },
+      { id:'p4', userId:'me', title:'30d Squat Challenge', body:'Day 1 complete — who joins?', tags:['challenge','squats'], likes:8, comments:4, image:'', createdAt: Date.now()-1000*60*60*6 }
+    ];
+
+    function seedIfNeeded(){
+      if(!localStorage.getItem(LS.seeded)){
+        localStorage.setItem(LS.users, JSON.stringify(DEFAULT_USERS));
+        localStorage.setItem(LS.posts, JSON.stringify(DEFAULT_POSTS));
+        localStorage.setItem(LS.stats, JSON.stringify({ likesToday:40, commentsToday:12 }));
+        localStorage.setItem(LS.seeded, '1');
+      } else {
+        // ensure 'me' reflects CURRENT_USER
+        const users = JSON.parse(localStorage.getItem(LS.users) || '[]');
+        const idx = users.findIndex(u=>u.id==='me');
+        if(idx === -1){
+          users.push({ id:'me', name: CURRENT_USER, avatar: localStorage.getItem('userAvatar') || DEFAULT_USERS[8].avatar, bio:'FitTrack user', points:300 });
+        } else {
+          users[idx].name = CURRENT_USER;
+          users[idx].avatar = localStorage.getItem('userAvatar') || users[idx].avatar;
+        }
+        localStorage.setItem(LS.users, JSON.stringify(users));
+      }
+
+      // ensure nav avatar is rendered after seed
+      renderNavAvatar();
+    }
+    seedIfNeeded();
+
+    // Utilities to access storage
+    function getUsers(){ return JSON.parse(localStorage.getItem(LS.users) || '[]'); }
+    function saveUsers(u){ localStorage.setItem(LS.users, JSON.stringify(u)); }
+    function getPosts(){ return JSON.parse(localStorage.getItem(LS.posts) || '[]'); }
+    function savePosts(p){ localStorage.setItem(LS.posts, JSON.stringify(p)); }
+    function getStats(){ return JSON.parse(localStorage.getItem(LS.stats) || '{}'); }
+    function saveStats(s){ localStorage.setItem(LS.stats, JSON.stringify(s)); }
+    function followsKey(){ return LS.followsPrefix + CURRENT_USER; } // e.g. ft_follows_You
+
+    // Avatar helper - returns HTML string for image OR letter fallback
+    function avatarHtml(user, { small=false } = {}){
+      const name = (user && user.name) ? user.name : (user && user.id ? user.id : 'U');
+      const letter = name.trim().charAt(0).toUpperCase() || '?';
+      // prefer explicit avatar when present
+      if(user && user.avatar && user.avatar.trim()){
+        if(small) return `<img src="${user.avatar}" class="p-avatar" alt="${escapeHtml(name)}" />`;
+        return `<img src="${user.avatar}" class="avatar" alt="${escapeHtml(name)}" style="width:48px;height:48px;border-width:2px;object-fit:cover;" />`;
+      }
+      // letter fallback
+      if(small) return `<div class="letter-avatar-small">${letter}</div>`;
+      return `<div class="letter-avatar">${letter}</div>`;
+    }
+
+    // render nav avatar (uses CURRENT_USER entry)
+    function renderNavAvatar(){
+      const users = getUsers();
+      const me = users.find(u=>u.id==='me') || { name: CURRENT_USER, avatar: localStorage.getItem('userAvatar') || '' };
+      const nav = document.getElementById('navAvatar');
+      if(!nav) return;
+      nav.innerHTML = avatarHtml(me, { small:false });
+    }
+
+    // Render participants list
+    function renderParticipants(){
+      const wrap = document.getElementById('participantsList');
+      const parts = getUsers().slice().sort((a,b)=> b.points - a.points);
+      wrap.innerHTML = '';
+      parts.forEach((p, idx) => {
+        const badge = p.points > 450 ? '🔥' : (p.points > 350 ? '⭐' : '');
+        const node = document.createElement('div');
+        node.className = 'participant';
+        node.innerHTML = `
+          <div style="flex:0 0 auto">${avatarHtml(p, { small:true })}</div>
+          <div style="flex:1">
+            <div class="font-semibold">${escapeHtml(p.name)} ${badge ? `<span class=\"text-[12px] ml-2\">${badge}</span>` : ''}</div>
+            <div class="text-xs text-green-200">${escapeHtml(p.bio || 'Member')}</div>
+          </div>
+          <div class="text-xs text-green-200 font-bold">#${idx+1} • ${p.points} pts</div>
+        `;
+        node.addEventListener('click', ()=> openProfileModal(p.id));
+        wrap.appendChild(node);
+      });
+    }
+
+    // Featured photos
+    function renderFeaturedPhotos(){
+      const wrap = document.getElementById('featuredPhotos');
+      wrap.innerHTML = '';
+      const photos = getPosts().filter(p=>p.image).slice(0,6);
+      photos.forEach(p=>{
+        const img = document.createElement('img');
+        img.src = p.image;
+        img.className = 'rounded object-cover w-full h-24';
+        img.alt = p.title;
+        img.addEventListener('click', ()=> openProfileModal(p.userId));
+        wrap.appendChild(img);
+      });
+    }
+
+    // Achievements
+    function renderAchievements(){
+      const wrap = document.getElementById('achievements');
+      wrap.innerHTML = '';
+      const achievements = [
+        { title:'Top Streak', desc:'12-day workout streak', badge:'🔥' },
+        { title:'Marathon Ready', desc:'100+ km ran this month', badge:'🏃' },
+        { title:'Strength Milestone', desc:'Deadlift 120kg', badge:'🏋️' },
+      ];
+      achievements.forEach(a=>{
+        const el = document.createElement('div');
+        el.className = 'flex items-start gap-3';
+        el.innerHTML = `<div class="text-2xl">${a.badge}</div><div><div class="font-semibold">${a.title}</div><div class="text-xs text-green-100">${a.desc}</div></div>`;
+        wrap.appendChild(el);
+      });
+    }
+
+    // Feed rendering
+    let feedPage = 0, PAGE_SIZE = 4;
+    function renderFeed(reset=false){
+      if(reset) feedPage = 0;
+      const feed = document.getElementById('feed');
+      if(reset) feed.innerHTML = '';
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const filter = document.getElementById('filterSelect').value;
+      let posts = getPosts().slice().sort((a,b)=> b.createdAt - a.createdAt);
+
+      if(filter === 'popular') posts.sort((a,b)=> (b.likes||0) - (a.likes||0));
+      if(q) posts = posts.filter(p => (p.title + ' ' + p.body + ' ' + (p.tags||[]).join(' ')).toLowerCase().includes(q));
+
+      const start = feedPage * PAGE_SIZE;
+      const page = posts.slice(start, start + PAGE_SIZE);
+      page.forEach(p => feed.appendChild(createPostCard(p)));
+      document.getElementById('loadMoreBtn').style.display = (start + PAGE_SIZE >= posts.length) ? 'none' : 'inline-block';
+      feedPage++;
+    }
+
+    function createPostCard(post){
+      const users = getUsers();
+      const author = users.find(u=>u.id===post.userId) || users[0];
+      const card = document.createElement('div');
+      card.className = 'glass p-4';
+      const isOwner = post.userId === 'me';
+
+      card.innerHTML = `
+        <div class="flex items-start gap-3">
+          <div style="flex:0 0 auto">${avatarHtml(author, { small:false })}</div>
+          <div class="flex-1">
+            <div class="flex justify-between items-start">
+              <div>
+                <div class="font-semibold">${escapeHtml(author.name)}</div>
+                <div class="text-xs text-green-200">${timeAgo(post.createdAt)}</div>
+              </div>
+              <div class="text-xs text-green-100">${(post.tags||[]).map(t=>`<span class="px-2 py-1 text-[11px] bg-white/6 rounded tag" data-tag=\"${escapeHtml(t)}\">${escapeHtml(t)}</span>`).join(' ')}</div>
+            </div>
+
+            <h4 class="font-bold text-lg mt-3">${escapeHtml(post.title)}</h4>
+            <p class="text-sm text-green-100 mt-2">${escapeHtml(post.body)}</p>
+
+            ${post.image ? `<img src="${post.image}" class="post-image" alt="post image" />` : ''}
+
+            <div class="mt-3 flex items-center gap-3">
+              <button class="like-btn text-sm px-3 py-1 rounded border border-white/6">❤ <span class="ml-1 like-count">${post.likes||0}</span></button>
+              <button class="comment-btn text-sm px-3 py-1 rounded border border-white/6">💬 <span class="ml-1 comment-count">${post.comments||0}</span></button>
+              <button class="share-btn text-sm px-3 py-1 rounded border border-white/6">🔗 Share</button>
+              ${isOwner ? `<button class=\"edit-btn text-sm px-3 py-1 rounded border border-white/6\">Edit</button><button class=\"delete-btn text-sm px-3 py-1 rounded border border-white/6\">Delete</button>` : `<button class=\"report-btn text-sm px-3 py-1 rounded border border-white/6\">Report</button>`}
+              <button class="view-user text-sm px-3 py-1 rounded border border-white/6">View Profile</button>
+            </div>
+
+            <div class="comments mt-3 hidden text-sm text-green-200"></div>
+          </div>
+        </div>
+      `;
+
+      // events
+      const likeBtn = card.querySelector('.like-btn');
+      likeBtn.addEventListener('click', () => toggleLike(post.id));
+      const commentBtn = card.querySelector('.comment-btn');
+      commentBtn.addEventListener('click', () => openCommentBox(post.id, card));
+      const viewBtn = card.querySelector('.view-user');
+      viewBtn.addEventListener('click', () => openProfileModal(post.userId));
+
+      const shareBtn = card.querySelector('.share-btn');
+      shareBtn.addEventListener('click', () => {
+        // simulate copying link
+        const url = `${location.origin}${location.pathname}#post-${post.id}`;
+        navigator.clipboard?.writeText(url).then(()=> alert('Post link copied to clipboard'))
+          .catch(()=> prompt('Copy link', url));
+      });
+
+      const editBtn = card.querySelector('.edit-btn');
+      if(editBtn) editBtn.addEventListener('click', () => openEditPostModal(post.id));
+
+      const deleteBtn = card.querySelector('.delete-btn');
+      if(deleteBtn) deleteBtn.addEventListener('click', () => {
+        if(!confirm('Delete this post?')) return;
+        const posts = getPosts();
+        const idx = posts.findIndex(x=>x.id===post.id);
+        if(idx>=0){ posts.splice(idx,1); savePosts(posts); renderAll(); }
+      });
+
+      const reportBtn = card.querySelector('.report-btn');
+      if(reportBtn) reportBtn.addEventListener('click', () => alert('Reported. Thank you.'));
+
+      // tag click handlers
+      card.querySelectorAll('.tag').forEach(t => t.addEventListener('click', (e)=>{
+        const tag = e.currentTarget.dataset.tag;
+        document.getElementById('searchInput').value = tag;
+        renderFeed(true);
+      }));
+
+      return card;
+    }
+
+    // Like toggling (persist per current user)
+    function toggleLike(postId){
+      const posts = getPosts();
+      const p = posts.find(x=>x.id===postId);
+      if(!p) return;
+      const likedKey = followsKey() + '_likes'; // e.g. ft_follows_You_likes
+      const liked = JSON.parse(localStorage.getItem(likedKey) || '{}');
+      if(liked[postId]){
+        p.likes = Math.max(0, (p.likes||0) - 1);
+        delete liked[postId];
+      } else {
+        p.likes = (p.likes||0) + 1;
+        liked[postId] = true;
+      }
+      localStorage.setItem(likedKey, JSON.stringify(liked));
+      savePosts(posts);
+      renderFeed(true);
+    }
+
+    // Comments - simple counter and UI
+    function openCommentBox(postId, cardEl){
+      const commentsWrap = cardEl.querySelector('.comments');
+      if(!commentsWrap) return;
+      if(commentsWrap.classList.contains('hidden')){
+        commentsWrap.innerHTML = `
+          <div class="space-y-2">
+            <div id="existingComments" class="text-sm"></div>
+            <textarea id="commentText" class="w-full bg-transparent border border-white/6 rounded px-3 py-2 text-sm" rows="2" placeholder="Write a comment..."></textarea>
+            <div class="flex justify-end gap-2">
+              <button class="px-3 py-1 rounded bg-white/6 text-sm" id="cancelComment">Cancel</button>
+              <button class="px-3 py-1 rounded" style="background:linear-gradient(90deg,var(--accent), #84cc16); color:white" id="postComment">Comment</button>
+            </div>
+          </div>
+        `;
+        commentsWrap.classList.remove('hidden');
+        const posts = getPosts();
+        const p = posts.find(x=>x.id===postId);
+        document.getElementById('existingComments').innerHTML = `<div class="text-xs text-green-200">Total comments: ${p.comments||0}</div>`;
+        document.getElementById('postComment').addEventListener('click', () => {
+          const txt = document.getElementById('commentText').value.trim();
+          if(!txt) return alert('Please write a comment.');
+          p.comments = (p.comments||0) + 1;
+          savePosts(posts);
+          const stats = getStats(); stats.commentsToday = (stats.commentsToday||0) + 1; saveStats(stats);
+          renderFeed(true);
+        });
+        document.getElementById('cancelComment').addEventListener('click', () => commentsWrap.classList.add('hidden'));
+      } else commentsWrap.classList.add('hidden');
+    }
+
+    // open edit post modal
+    function openEditPostModal(postId){
+      const posts = getPosts();
+      const p = posts.find(x=>x.id===postId);
+      if(!p) return;
+      document.getElementById('editPostTitle').value = p.title;
+      document.getElementById('editPostBody').value = p.body;
+      document.getElementById('editPostTags').value = (p.tags||[]).join(', ');
+      document.getElementById('editPostModal').style.display = 'flex';
+      document.getElementById('editPostForm').onsubmit = function(e){
+        e.preventDefault();
+        p.title = document.getElementById('editPostTitle').value.trim();
+        p.body = document.getElementById('editPostBody').value.trim();
+        p.tags = (document.getElementById('editPostTags').value || '').split(',').map(t=>t.trim()).filter(Boolean);
+        savePosts(posts);
+        document.getElementById('editPostModal').style.display = 'none';
+        renderAll();
+      };
+    }
+
+    // Profile modal open (expanded) — shows posts + activity + follow button
+    function openProfileModal(userId){
+      const users = getUsers();
+      const u = users.find(x=>x.id===userId) || users[0];
+
+      // inject avatar into profile modal container
+      const avatarContainer = document.getElementById('profileModalAvatar');
+      if(avatarContainer) avatarContainer.innerHTML = avatarHtml(u, { small:false });
+
+      document.getElementById('profileModalName').textContent = u.name;
+      document.getElementById('profileModalBio').textContent = u.bio || 'Member';
+      document.getElementById('profileModalPoints').textContent = u.points || 0;
+
+      // followers
+      const followsAll = Object.entries(localStorage).filter(([k])=>k.startsWith(LS.followsPrefix)).map(([k,v])=>({k,v:JSON.parse(v||'{}')}));
+      let followerCount = 0;
+      followsAll.forEach(f=>{ if(f.v[u.id]) followerCount++; });
+      document.getElementById('profileModalFollowers').textContent = followerCount;
+
+      // fill posts by this user
+      const postsWrap = document.getElementById('profilePosts');
+      postsWrap.innerHTML = '';
+      const posts = getPosts().filter(p=>p.userId===userId).sort((a,b)=> b.createdAt - a.createdAt);
+      if(posts.length === 0) {
+        postsWrap.innerHTML = '<div class="text-sm text-green-200">No posts yet.</div>';
+      } else {
+        posts.forEach(p => {
+          const el = document.createElement('div');
+          el.className = 'glass p-3';
+          el.innerHTML = `
+            <div class="font-semibold">${escapeHtml(p.title)}</div>
+            <div class="text-xs text-green-200 mb-2">${timeAgo(p.createdAt)}</div>
+            <div class="text-sm text-green-100">${escapeHtml(p.body)}</div>
+            ${p.image ? `<img src=\"${p.image}\" class=\"post-image mt-2\" />` : ''}
+            <div class="mt-2 text-xs text-green-200">❤ ${p.likes||0} • 💬 ${p.comments||0}</div>
+          `;
+          postsWrap.appendChild(el);
+        });
+      }
+
+      // create an activity timeline for the user (simple generated timeline from posts + points changes)
+      const actWrap = document.getElementById('profileActivity');
+      actWrap.innerHTML = '';
+      const timeline = [];
+      // posts -> timeline items
+      posts.slice(0,5).forEach(p => {
+        timeline.push({ time: p.createdAt, text: `Posted: ${p.title}`});
+      });
+      // points / simulated events
+      timeline.push({ time: Date.now() - 1000*60*60*3, text: `Gained points: +${Math.floor((u.points||0)/20) || 5}`});
+      timeline.push({ time: Date.now() - 1000*60*60*24, text: `Completed a workout`});
+      timeline.sort((a,b)=> b.time - a.time);
+
+      timeline.forEach(t => {
+        const item = document.createElement('div');
+        item.className = 'activity-item';
+        item.innerHTML = `<div class="text-xs text-green-200">${timeAgo(t.time)}</div><div class="text-sm text-green-100">${escapeHtml(t.text)}</div>`;
+        actWrap.appendChild(item);
+      });
+
+      // follow button state (persisted)
+      const follows = JSON.parse(localStorage.getItem(followsKey()) || '{}');
+      const isFollowing = !!follows[userId];
+      const followBtn = document.getElementById('followBtn');
+      followBtn.textContent = isFollowing ? 'Unfollow' : 'Follow';
+      followBtn.dataset.targetUser = userId;
+
+      // show modal
+      document.getElementById('profileModal').style.display = 'flex';
+    }
+
+    // Follow/unfollow handler (persist)
+    document.getElementById('followBtn').addEventListener('click', () => {
+      const userId = document.getElementById('followBtn').dataset.targetUser;
+      if(!userId) return;
+      const key = followsKey();
+      const follows = JSON.parse(localStorage.getItem(key) || '{}');
+      if(follows[userId]){
+        delete follows[userId];
+        document.getElementById('followBtn').textContent = 'Follow';
+      } else {
+        follows[userId] = true;
+        document.getElementById('followBtn').textContent = 'Unfollow';
+      }
+      localStorage.setItem(key, JSON.stringify(follows));
+    });
+
+    // Post creation (file -> base64 OR URL)
+    function dataURLFromFile(file){
+      return new Promise((res, rej) => {
+        const reader = new FileReader();
+        reader.onload = () => res(reader.result);
+        reader.onerror = rej;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('postImageFile').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      if(!f) return;
+      document.getElementById('postPreviewLabel').textContent = `Selected file: ${f.name}`;
+      try{
+        const data = await dataURLFromFile(f);
+        document.getElementById('previewImage').src = data;
+        document.getElementById('previewWrapper').classList.remove('hidden');
+      } catch(e){ console.error(e); }
+    });
+
+    document.getElementById('postImageUrl').addEventListener('input', (e) => {
+      const url = e.target.value.trim();
+      if(url){
+        document.getElementById('previewImage').src = url;
+        document.getElementById('previewWrapper').classList.remove('hidden');
+        document.getElementById('postPreviewLabel').textContent = 'Previewing URL';
+      } else {
+        document.getElementById('previewWrapper').classList.add('hidden');
+        document.getElementById('postPreviewLabel').textContent = '';
+      }
+    });
+
+    document.getElementById('postForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('postTitle').value.trim();
+      const body = document.getElementById('postBody').value.trim();
+      const tags = (document.getElementById('postTags').value || '').split(',').map(t => t.trim()).filter(Boolean);
+      const url = document.getElementById('postImageUrl').value.trim();
+      const file = document.getElementById('postImageFile').files[0] || null;
+      if(!title || !body) return alert('Title and body required.');
+      let image = '';
+      if(url) image = url;
+      else if(file) { image = await dataURLFromFile(file); }
+      const posts = getPosts();
+      const newPost = {
+        id: 'p' + Date.now(),
+        userId: 'me',
+        title, body, tags, likes:0, comments:0, image, createdAt: Date.now()
+      };
+      posts.unshift(newPost);
+      savePosts(posts);
+
+      // award points to user
+      const users = getUsers();
+      const idx = users.findIndex(u => u.id === 'me');
+      if(idx >= 0) { users[idx].points = (users[idx].points || 0) + 10; saveUsers(users); }
+
+      document.getElementById('postForm').reset();
+      document.getElementById('previewWrapper').classList.add('hidden');
+      document.getElementById('postModal').style.display = 'none';
+      renderAll();
+    });
+
+    // Controls + utility binding
+    document.getElementById('newPostBtn').addEventListener('click', () => document.getElementById('postModal').style.display = 'flex');
+    document.getElementById('closePost').addEventListener('click', () => document.getElementById('postModal').style.display = 'none');
+    document.getElementById('closeProfile').addEventListener('click', () => document.getElementById('profileModal').style.display = 'none');
+    document.getElementById('closeEditPost').addEventListener('click', () => document.getElementById('editPostModal').style.display = 'none');
+
+    document.getElementById('filterSelect').addEventListener('change', () => renderFeed(true));
+    document.getElementById('searchInput').addEventListener('input', () => renderFeed(true));
+    document.getElementById('loadMoreBtn').addEventListener('click', () => renderFeed());
+
+    // Participants add/reset/simulate
+    document.getElementById('addParticipant').addEventListener('click', addDemoParticipant);
+    document.getElementById('addPartBtnSidebar').addEventListener('click', addDemoParticipant);
+
+    function addDemoParticipant(){
+      const users = getUsers();
+      const id = 'u' + (Date.now() % 1000000);
+      const sampleAvs = [
+        'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=60',
+        'https://images.unsplash.com/photo-1545996124-58caa37f0b39?auto=format&fit=crop&w=200&q=60',
+        'https://images.unsplash.com/photo-1531123414780-f47a0b12f5c8?auto=format&fit=crop&w=200&q=60',
+        'https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?auto=format&fit=crop&w=200&q=60',
+      ];
+      const name = 'User' + (users.length + 1);
+      const avatar = sampleAvs[Math.floor(Math.random()*sampleAvs.length)];
+      const points = Math.floor(Math.random()*600) + 50;
+      users.push({ id, name, avatar, bio:'Active', points });
+      saveUsers(users);
+      renderParticipants();
+    }
+
+    document.getElementById('resetParticipants').addEventListener('click', () => {
+      if(!confirm('Reset participants to default?')) return;
+      localStorage.removeItem(LS.users);
+      localStorage.removeItem(LS.posts);
+      localStorage.removeItem(LS.seeded);
+      seedIfNeeded();
+      renderAll();
+    });
+    document.getElementById('resetPartBtnSidebar').addEventListener('click', () => document.getElementById('resetParticipants').click());
+
+    document.getElementById('simulateBtn').addEventListener('click', () => {
+      // bump a random post likes & random user points
+      const posts = getPosts();
+      if(posts.length){
+        posts[Math.floor(Math.random()*posts.length)].likes += Math.floor(Math.random()*5)+1;
+        savePosts(posts);
+      }
+      const users = getUsers();
+      if(users.length){
+        users[Math.floor(Math.random()*users.length)].points += Math.floor(Math.random()*20)+5;
+        saveUsers(users);
+      }
+      renderAll();
+    });
+
+    // helpers for UI
+    function timeAgo(ts){
+      const s = Math.floor((Date.now() - ts)/1000);
+      if(s < 60) return s + 's';
+      if(s < 3600) return Math.floor(s/60) + 'm';
+      if(s < 86400) return Math.floor(s/3600) + 'h';
+      return Math.floor(s/86400) + 'd';
+    }
+    function escapeHtml(str){ return (str||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+    // initial feed create helper
+    function renderAll(){
+      renderNavAvatar();
+      renderParticipants();
+      renderFeaturedPhotos();
+      renderAchievements();
+      renderFeed(true);
+    }
+
+    // show profile on nav avatar click (self)
+    document.getElementById('navAvatar').addEventListener('click', () => openProfileModal('me'));
+
+    // initial render
+    renderAll();
+
+    // small UX: close modal if click backdrop
+    document.querySelectorAll('.modal-backdrop').forEach(m => {
+      m.addEventListener('click', e => {
+        if(e.target === m) m.style.display = 'none';
+      });
+    });
+
+    // quick console hint
+    if(!localStorage.getItem('username')) console.info('Tip: set localStorage["username"]="YourName" to simulate logged-in user.');
+
+    // animate entrance
+    ScrollReveal().reveal('.glass, h2, h3, h4, .participant', {
+      delay: 120, distance: '20px', origin: 'bottom', duration: 600, easing: 'ease-in-out'
+    });
+  </script>
+</body>
+</html>

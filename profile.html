@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitTrack | Profile</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/scrollreveal"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.85)),
+        url('https://images.unsplash.com/photo-1594737625785-cbc1c6a29efc?auto=format&fit=crop&w=1800&q=80');
+      background-size: cover;
+      background-position: center;
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .profile-container {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 40px;
+      border-radius: 20px;
+      width: 450px;
+      box-shadow: 0 8px 25px rgba(34, 197, 94, 0.4);
+      backdrop-filter: blur(10px);
+      text-align: center;
+      transition: 0.3s ease;
+    }
+
+    .profile-container:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(34, 197, 94, 0.5);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #bbf7d0;
+      background-color: rgba(255, 255, 255, 0.1);
+      color: white;
+      font-size: 16px;
+      transition: border 0.3s ease;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: #22c55e;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background-color: #22c55e;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn:hover {
+      background-color: #16a34a;
+    }
+
+    .avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 3px solid #22c55e;
+      object-fit: cover;
+      margin: 0 auto 15px;
+    }
+
+    .links {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    .links a {
+      color: #bbf7d0;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .links a:hover {
+      color: white;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 500px) {
+      .profile-container {
+        width: 90%;
+        padding: 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="profile-container">
+    <h2 class="text-3xl font-bold text-[#bbf7d0] mb-4">Your Profile</h2>
+    <img src="https://cdn-icons-png.flaticon.com/512/1077/1077012.png" id="avatar" class="avatar">
+    
+    <form id="profileForm" onsubmit="saveProfile(event)">
+      <input type="file" id="uploadAvatar" class="input-field" accept="image/*" onchange="previewAvatar(event)">
+      <input type="text" id="profileName" class="input-field" placeholder="Your Name" required>
+      <input type="email" id="profileEmail" class="input-field" placeholder="Your Email" required>
+      <input type="password" id="profilePassword" class="input-field" placeholder="New Password (optional)">
+      <button type="submit" class="btn">Save Changes</button>
+    </form>
+
+    <div class="links">
+      <a href="dashboard.html">⬅️ Back to Dashboard</a>
+      <a href="login.html" id="logout">🚪 Logout</a>
+    </div>
+  </div>
+
+  <script>
+    // Redirect to login if not logged in
+    if (!localStorage.getItem('username')) {
+      window.location.href = "login.html";
+    }
+
+    // Load saved profile data
+    window.onload = () => {
+      document.getElementById('profileName').value = localStorage.getItem('username') || '';
+      document.getElementById('profileEmail').value = localStorage.getItem('userEmail') || '';
+      const savedAvatar = localStorage.getItem('userAvatar');
+      if (savedAvatar) document.getElementById('avatar').src = savedAvatar;
+    };
+
+    // Avatar preview
+    function previewAvatar(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('avatar').src = reader.result;
+        localStorage.setItem('userAvatar', reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Save profile updates
+    function saveProfile(event) {
+      event.preventDefault();
+      const name = document.getElementById('profileName').value;
+      const email = document.getElementById('profileEmail').value;
+      const password = document.getElementById('profilePassword').value;
+
+      localStorage.setItem('username', name);
+      localStorage.setItem('userEmail', email);
+      if (password) localStorage.setItem('userPassword', password);
+
+      alert('✅ Profile updated successfully!');
+    }
+
+    // Logout functionality
+    document.getElementById('logout').addEventListener('click', () => {
+      localStorage.clear();
+    });
+
+    // Entry animation
+    ScrollReveal().reveal('.profile-container', {
+      delay: 200,
+      distance: '40px',
+      origin: 'bottom',
+      duration: 800,
+      easing: 'ease-in-out'
+    });
+  </script>
+</body>
+</html>

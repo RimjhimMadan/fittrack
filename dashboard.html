@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitTrack | Dashboard</title>
+
+  <!-- TailwindCSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js & ScrollReveal -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/scrollreveal"></script>
+
+  <style>
+    body {
+      font-family: "Inter", sans-serif;
+      color: white;
+      background: linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.85)),
+        url("https://images.unsplash.com/photo-1594737625785-cbc1c6a29efc?auto=format&fit=crop&w=1800&q=80");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(12px);
+      min-height: 100vh;
+      width: 250px;
+      padding: 20px;
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      position: fixed;
+      left: 0;
+      top: 0;
+    }
+
+    .sidebar a {
+      display: block;
+      color: #bbf7d0;
+      margin: 12px 0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: 0.25s ease;
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+      background-color: rgba(34, 197, 94, 0.22);
+      color: white;
+    }
+
+    /* Main */
+    .main {
+      margin-left: 260px;
+      padding: 36px;
+    }
+
+    /* Card */
+    .card {
+      background: rgba(0, 0, 0, 0.6);
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      transition: 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.28);
+    }
+
+    /* Progress bar */
+    progress {
+      width: 100%;
+      height: 10px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    progress::-webkit-progress-value { background-color: #22c55e; }
+    progress::-webkit-progress-bar { background-color: rgba(255, 255, 255, 0.1); }
+
+    /* Rings */
+    .ring {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: conic-gradient(#22c55e var(--percentage), #1a1a1a 0);
+      margin: auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.22);
+      transition: 0.4s ease;
+      position: relative;
+    }
+
+    .ring-inner {
+      width: 110px;
+      height: 110px;
+      background: rgba(0, 0, 0, 0.85);
+      border-radius: 50%;
+      position: absolute;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      color: #bbf7d0;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h1 class="text-3xl font-extrabold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-[#22c55e] to-[#a3e635]">
+      FitTrack
+    </h1>
+
+    <a href="dashboard.html" class="active">🏠 Dashboard</a>
+    <a href="community.html">💬 Community</a>
+    <a href="profile.html">👤 Profile</a>
+    <a href="login.html" id="logout">🚪 Logout</a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+
+    <div class="flex justify-between items-center mb-10">
+      <h2 class="text-3xl font-bold text-[#bbf7d0]">
+        Welcome back, <span id="username">Athlete</span> 💪
+      </h2>
+      <div class="text-2xl">🔔</div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="grid md:grid-cols-3 gap-8 mb-10">
+      <div class="card">
+        <h3 class="text-xl text-[#86efac] font-semibold">🔥 Calories Burned</h3>
+        <p class="mt-2 text-green-100" id="calText">800 / 1000 kcal</p>
+        <progress id="calProgress" value="80" max="100"></progress>
+      </div>
+
+      <div class="card">
+        <h3 class="text-xl text-[#86efac] font-semibold">🏋 Workouts Completed</h3>
+        <p class="mt-2 text-green-100" id="workText">6 / 10 sessions</p>
+        <progress id="workProgress" value="60" max="100"></progress>
+      </div>
+
+      <div class="card">
+        <h3 class="text-xl text-[#86efac] font-semibold">🎯 Goals Achieved</h3>
+        <p class="mt-2 text-green-100" id="goalText">4 / 10 goals</p>
+        <progress id="goalProgress" value="40" max="100"></progress>
+      </div>
+    </div>
+
+    <!-- Rings -->
+    <h3 class="text-2xl font-semibold text-[#bbf7d0] mb-6">Daily Goals</h3>
+    <div class="grid md:grid-cols-3 gap-10 text-center mb-12">
+
+      <div class="card">
+        <h3 class="mb-4 text-[#bbf7d0]">Calories Goal</h3>
+        <div id="calRing" class="ring" style="--percentage: 80%;">
+          <div class="ring-inner">
+            <span id="calPct">80%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="mb-4 text-[#bbf7d0]">Workout Goal</h3>
+        <div id="workRing" class="ring" style="--percentage: 60%;">
+          <div class="ring-inner">
+            <span id="workPct">60%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="mb-4 text-[#bbf7d0]">Steps Goal</h3>
+        <div id="stepRing" class="ring" style="--percentage: 90%;">
+          <div class="ring-inner">
+            <span id="stepPct">90%</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Weekly Activity -->
+    <div class="card mb-10">
+      <h3 class="text-2xl font-semibold text-[#bbf7d0] mb-3">📈 Weekly Activity</h3>
+      <canvas id="activityChart" height="200"></canvas>
+    </div>
+
+    <!-- Recent Activities -->
+    <h3 class="text-2xl font-semibold text-[#bbf7d0] mb-4">🕒 Recent Activities</h3>
+    <div class="grid md:grid-cols-2 gap-6 mb-10">
+
+      <div class="card">
+        <h4 class="font-semibold mb-2">🏃 Morning Run</h4>
+        <p class="text-green-100 text-sm">You ran 5 km in 28 minutes!</p>
+      </div>
+
+      <div class="card">
+        <h4 class="font-semibold mb-2">🍎 Meal Log</h4>
+        <p class="text-green-100 text-sm">Protein: 90g | Carbs: 140g | Fats: 60g</p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    // Redirect if not logged in
+    if (!localStorage.getItem("username")) {
+      window.location.href = "login.html";
+    }
+
+    document.getElementById("username").textContent =
+      localStorage.getItem("username");
+
+    // LOGOUT
+    document.getElementById("logout").addEventListener("click", () => {
+      localStorage.removeItem("username");
+    });
+
+    // Weekly Chart
+    const ctx = document.getElementById("activityChart");
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        datasets: [
+          {
+            label: "Calories Burned",
+            data: [400, 550, 700, 800, 600, 750, 900],
+            backgroundColor: "rgba(34, 197, 94, 0.45)",
+            borderColor: "#22c55e",
+          },
+        ],
+      }
+    });
+
+    ScrollReveal().reveal(".card, h2, h3, h4", {
+      distance: "30px",
+      origin: "bottom",
+      duration: 700,
+      delay: 120,
+    });
+  </script>
+
+</body>
+</html>
